@@ -6,14 +6,15 @@ import { getDailyInsight } from '../services/geminiService';
 export const DailyInsight: React.FC = () => {
   const [insight, setInsight] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     const fetchInsight = async () => {
       try {
         const text = await getDailyInsight();
-        setInsight(text || 'Look within, for the universe resides in the silence of your heart.');
-      } catch (error) {
-        setInsight('Look within, for the universe resides in the silence of your heart.');
+        setInsight(text);
+      } catch {
+        setHasError(true);
       } finally {
         setIsLoading(false);
       }
@@ -36,6 +37,10 @@ export const DailyInsight: React.FC = () => {
           <div className="h-4 bg-white/5 rounded w-3/4 mx-auto animate-pulse" />
           <div className="h-4 bg-white/5 rounded w-1/2 mx-auto animate-pulse" />
         </div>
+      ) : hasError ? (
+        <p role="status" className="text-sm text-slate-400">
+          The daily insight is unavailable right now. Please try again later.
+        </p>
       ) : (
         <p className="serif-text text-2xl md:text-3xl font-light leading-relaxed text-slate-200 italic">
           {insight}
